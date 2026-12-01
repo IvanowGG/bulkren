@@ -20,6 +20,7 @@ Examples:
   bulkren -t '{mtime}_{n:03}.{ext}' --sort mtime photos/
   bulkren --case kebab --lower-ext ~/Downloads/*
   bulkren -r ' +' '_' -r '[()]' '' -R music/         chained rules, recursive
+  bulkren --case lower -F '\\.JPE?G$' -R photos/      only some files of a folder
   bulkren --undo                                     revert the last --apply
   bulkren --history                                  list past runs
 
@@ -85,6 +86,10 @@ pub struct Cli {
     /// Include hidden files (names starting with '.')
     #[arg(long)]
     pub hidden: bool,
+
+    /// Only rename files whose name matches this regex (handy with folders and -R)
+    #[arg(short = 'F', long, value_name = "REGEX")]
+    pub filter: Option<String>,
 
     /// Also list files whose name does not change
     #[arg(long)]
@@ -286,6 +291,13 @@ pub fn run(cli: Cli) -> Result<i32> {
 
     let rules = build_rules(&cli)?;
     let mut files = collect_files(&cli.paths, cli.recursive, cli.hidden)?;
+    if let Some(pattern) = &cli.filter {
+        let re = RegexBuilder::new(pattern)
+            .case_insensitive(cli.ignore_case)
+            .build()
+            .with_context(|| format!("invalid --filter regex '{pattern}'"))?;
+        files.retain(|f| re.is_match(&plan::file_name(f)));
+    }
     if files.is_empty() {
         bail!("no files to rename");
     }
