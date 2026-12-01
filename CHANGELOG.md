@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-01
+
+### Added
+
+- `-F, --filter <REGEX>` only renames files whose name matches (respects `-i`), handy with folders and `-R`.
+
 ## [1.0.0] - 2026-12-01
 
 ### Added
@@ -18,5 +24,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Undo journal with `--undo` and `--history`; JSON plan output.
 - Release binaries for Linux (gnu, musl), macOS (x86_64, arm64) and Windows.
 
-[Unreleased]: https://github.com/IvanowGG/bulkren/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/IvanowGG/bulkren/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/IvanowGG/bulkren/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/IvanowGG/bulkren/releases/tag/v1.0.0

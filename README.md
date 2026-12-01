@@ -27,7 +27,7 @@
 - **Two-phase rename** through temporary names, so swaps (`a↔b`), cycles and case-only renames (`readme` → `README`)
   work even on case-insensitive file systems; a failure rolls everything back
 - **Undo journal**: every `--apply` is recorded; `bulkren --undo` reverts the last run, `--history` lists runs
-- Globs are expanded by bulkren itself (works in PowerShell/cmd too); `-R` recursive; hidden files opt-in
+- Globs are expanded by bulkren itself (works in PowerShell/cmd too); `-R` recursive; `-F REGEX` picks files by name; hidden files opt-in
 - `--json` plan for scripts; colors respect `NO_COLOR` and `--color`
 
 ## Quick start
@@ -45,12 +45,12 @@ bulkren -r 'IMG_(\d+)' 'holiday-$1' --lower-ext *.JPG --apply  # rename (undo: b
 `x86_64-unknown-linux-musl`, `x86_64-apple-darwin`, `aarch64-apple-darwin`, `x86_64-pc-windows-msvc`):
 
 ```bash
-curl -LO https://github.com/IvanowGG/bulkren/releases/download/v1.0.0/bulkren-v1.0.0-x86_64-unknown-linux-musl.tar.gz
-tar xzf bulkren-v1.0.0-x86_64-unknown-linux-musl.tar.gz
-sudo mv bulkren-v1.0.0-x86_64-unknown-linux-musl/bulkren /usr/local/bin/
+curl -LO https://github.com/IvanowGG/bulkren/releases/download/v1.1.0/bulkren-v1.1.0-x86_64-unknown-linux-musl.tar.gz
+tar xzf bulkren-v1.1.0-x86_64-unknown-linux-musl.tar.gz
+sudo mv bulkren-v1.1.0-x86_64-unknown-linux-musl/bulkren /usr/local/bin/
 ```
 
-On Windows, unzip `bulkren-v1.0.0-x86_64-pc-windows-msvc.zip` and add the folder to `PATH`.
+On Windows, unzip `bulkren-v1.1.0-x86_64-pc-windows-msvc.zip` and add the folder to `PATH`.
 
 **With cargo** (Rust 1.88+): `cargo install --git https://github.com/IvanowGG/bulkren`
 
@@ -64,6 +64,7 @@ bulkren -t '{mtime}_{n:03}.{ext}' --sort mtime photos/    # date + counter, olde
 bulkren --case kebab --lower-ext ~/Downloads/*            # "My File.PDF" → my-file.pdf
 bulkren -r ' +' '_' -r '[()]' '' -R music/                # chained rules, recursive
 bulkren -e -r '\.jpeg$' '.jpg' .                          # rules on the full name incl. extension
+bulkren --lower-ext -F '\.(JPG|PNG)$' -R photos/          # only matching files of a folder tree
 bulkren -t '{parent}-{n:02}.{ext}' --start 0 scans/       # scans-00.png, scans-01.png ...
 bulkren --json -t '{n}.{ext}' . | jq '.[] | .to'          # the plan as JSON
 bulkren --history                                         # past runs
