@@ -252,3 +252,35 @@ fn errors_are_reported() {
         .code(1)
         .stdout(predicate::str::contains("invalid character"));
 }
+
+#[test]
+fn filter_selects_files_by_regex() {
+    let env = Env::new(&["IMG_1.JPG", "IMG_2.jpeg", "notes.TXT", "sub/IMG_3.JPG"]);
+    env.cmd()
+        .args([
+            "--case",
+            "lower",
+            "--lower-ext",
+            "-F",
+            r"\.jpe?g$",
+            "-i",
+            "-R",
+            "--apply",
+            ".",
+        ])
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("Renamed 3 files"));
+    assert_eq!(env.names(), ["img_1.jpg", "img_2.jpeg", "notes.TXT", "sub"]);
+    assert!(exists(&env.dir.path().join("sub"), "img_3.jpg"));
+    env.cmd()
+        .args(["--case", "upper", "-F", "nomatch", "."])
+        .assert()
+        .code(2)
+        .stderr(predicate::str::contains("no files to rename"));
+    env.cmd()
+        .args(["--case", "upper", "-F", "(", "."])
+        .assert()
+        .code(2)
+        .stderr(predicate::str::contains("invalid --filter regex"));
+}
